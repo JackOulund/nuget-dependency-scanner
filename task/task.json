@@ -1,0 +1,88 @@
+{
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "name": "NuGetDependencyScanner",
+  "friendlyName": "NuGet Transitive Dependency Scanner",
+  "description": "Scans NuGet dependencies — direct and transitive — for known CVEs. Shows the full dependency chain so you know exactly what pulled in a vulnerable package.",
+  "helpMarkDown": "See [documentation](https://github.com/nuget-transitive-scanner/nuget-transitive-scanner) for usage.",
+  "category": "Test",
+  "author": "NuGet Transitive Scanner",
+  "version": { "Major": 1, "Minor": 0, "Patch": 0 },
+  "minimumAgentVersion": "2.144.0",
+  "inputs": [
+    {
+      "name": "scanPath",
+      "type": "string",
+      "label": "Scan path",
+      "defaultValue": "$(Build.SourcesDirectory)",
+      "required": false,
+      "helpMarkDown": "Root path to scan for .csproj files."
+    },
+    {
+      "name": "failOnSeverity",
+      "type": "string",
+      "label": "Fail on severity",
+      "defaultValue": "Critical,High",
+      "required": false,
+      "helpMarkDown": "Comma-separated severity levels (Critical, High, Medium, Low) that cause the task to fail."
+    },
+    {
+      "name": "outputFormat",
+      "type": "string",
+      "label": "Output formats",
+      "defaultValue": "console,sarif",
+      "required": false,
+      "helpMarkDown": "Comma-separated output formats: console, json, sarif."
+    },
+    {
+      "name": "publishSarif",
+      "type": "boolean",
+      "label": "Publish SARIF artifact",
+      "defaultValue": "true",
+      "required": false,
+      "helpMarkDown": "Upload the SARIF file as a pipeline artifact (renders in the ADO Advanced Security tab)."
+    },
+    {
+      "name": "excludeProjects",
+      "type": "string",
+      "label": "Exclude projects",
+      "defaultValue": "",
+      "required": false,
+      "helpMarkDown": "Comma-separated glob patterns for .csproj files to skip."
+    },
+    {
+      "name": "ossIndexToken",
+      "type": "string",
+      "label": "OSS Index token",
+      "defaultValue": "",
+      "required": false,
+      "helpMarkDown": "Optional user:token for OSS Index (increases rate limits). Store as a secret variable."
+    },
+    {
+      "name": "noGitHub",
+      "type": "boolean",
+      "label": "Disable GitHub Advisory source",
+      "defaultValue": "false",
+      "required": false
+    },
+    {
+      "name": "noOssIndex",
+      "type": "boolean",
+      "label": "Disable OSS Index source",
+      "defaultValue": "false",
+      "required": false
+    },
+    {
+      "name": "toolVersion",
+      "type": "string",
+      "label": "Tool version",
+      "defaultValue": "1.0.0",
+      "required": false,
+      "helpMarkDown": "NuGetTransitiveScanner dotnet tool version to install."
+    }
+  ],
+  "execution": {
+    "Node16": {
+      "target": "index.js"
+    }
+  }
+}

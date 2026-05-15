@@ -1,0 +1,16 @@
+{
+  "name": "nuget-transitive-scanner-task",
+  "version": "1.0.0",
+  "description": "Azure DevOps pipeline task for NuGet Transitive Dependency Scanner",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "echo \"No unit tests for ADO task wrapper\""
+  },
+  "dependencies": {
+    "azure-pipelines-task-lib": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0"
+  }
+}

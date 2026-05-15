@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/VulnerableSampleApp/VulnerableSampleApp.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/NuGetTransitiveScanner.Cli/NuGetTransitiveScanner.Cli.csproj" />
+    <Project Path="src/NuGetTransitiveScanner.Core/NuGetTransitiveScanner.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NuGetTransitiveScanner.Cli.Tests/NuGetTransitiveScanner.Cli.Tests.csproj" />
+    <Project Path="tests/NuGetTransitiveScanner.Core.Tests/NuGetTransitiveScanner.Core.Tests.csproj" />
+  </Folder>
+</Solution>

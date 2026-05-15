@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    name: Build, Test & Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Restore sample app
+        run: dotnet restore samples/VulnerableSampleApp/VulnerableSampleApp.csproj
+
+      - name: Test
+        run: dotnet test --no-build --configuration Release
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Pack dotnet tool
+        run: |
+          dotnet pack src/NuGetTransitiveScanner.Cli/NuGetTransitiveScanner.Cli.csproj \
+            --no-build \
+            --configuration Release \
+            -p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./artifacts
+
+      - name: Publish to NuGet.org
+        run: |
+          dotnet nuget push artifacts/*.nupkg \
+            --api-key ${{ secrets.NUGET_API_KEY }} \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: Setup Node.js (ADO task)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install task dependencies
+        working-directory: task
+        run: npm ci
+
+      - name: Install tfx-cli
+        run: npm install -g tfx-cli
+
+      - name: Update task version
+        working-directory: task
+        run: |
+          VERSION=${{ steps.version.outputs.VERSION }}
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+          node -e "
+            const fs = require('fs');
+            const t = JSON.parse(fs.readFileSync('task.json','utf8'));
+            t.version = { Major: parseInt('$MAJOR'), Minor: parseInt('$MINOR'), Patch: parseInt('$PATCH') };
+            t.inputs.find(i => i.name === 'toolVersion').defaultValue = '$VERSION';
+            fs.writeFileSync('task.json', JSON.stringify(t, null, 2));
+          "
+
+      - name: Publish ADO extension
+        working-directory: task
+        run: |
+          tfx extension publish \
+            --token ${{ secrets.AZDO_PAT }} \
+            --manifest-globs vss-extension.json \
+            --override "{ \"version\": \"${{ steps.version.outputs.VERSION }}\" }"
+        continue-on-error: true  # ADO publish is optional until marketplace is configured
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.nupkg
+          generate_release_notes: true
